@@ -1,5 +1,5 @@
-import { getHealth } from "@backend/controllers/healthController";
+import { handleGetHealth } from "@backend/controllers/health.controller";
 
 export async function GET() {
-  return getHealth();
+  return handleGetHealth();
 }
