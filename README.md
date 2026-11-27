@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Coy - Assignment
+
+A basic Next.js App Router application with Next.js API routes and a clean separation between `frontend` and `backend` folders for easy refactoring.
+
+## Project Structure
+
+```text
+src/
+├── app/                  # Next.js App Router entrypoints (thin routing layer)
+│   ├── api/
+│   │   ├── health/route.ts
+│   │   └── items/route.ts
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
+├── frontend/             # UI components, API client, and frontend types
+│   ├── components/
+│   │   └── HomeDashboard.tsx
+│   ├── services/
+│   │   └── apiClient.ts
+│   └── types/
+│       └── index.ts
+└── backend/              # Controllers, business logic services, and backend types
+    ├── controllers/
+    │   ├── healthController.ts
+    │   └── itemsController.ts
+    ├── services/
+    │   └── itemService.ts
+    └── types/
+        └── index.ts
+```
+
+## Path Aliases
+
+Configured in `tsconfig.json`:
+- `@/*` -> `./src/*`
+- `@frontend/*` -> `./src/frontend/*`
+- `@backend/*` -> `./src/backend/*`
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Available API Routes
+- `GET /api/health` — returns service health status and uptime
+- `GET /api/items` — lists items from the backend service
+- `POST /api/items` — creates a new item (`{ "title": "..." }`)
