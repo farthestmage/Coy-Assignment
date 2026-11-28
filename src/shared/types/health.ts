@@ -1,5 +1,5 @@
 export interface HealthStatus {
-  status: "ok";
+  status: "ok" | "fail";
   timestamp: string;
   uptimeSeconds: number;
 }

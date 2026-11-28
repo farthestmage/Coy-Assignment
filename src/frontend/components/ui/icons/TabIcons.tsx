@@ -19,10 +19,11 @@ export function HomeIcon() {
   );
 }
 
-export function ChatsIcon() {
+export function DiscoverIcon() {
   return (
     <svg {...iconProps}>
-      <path d="M20.5 11.5a8 8 0 0 1-11.6 7.2L3.5 20l1.4-4.6A8 8 0 1 1 20.5 11.5z" />
+      <circle cx="12" cy="12" r="9" />
+      <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" />
     </svg>
   );
 }
