@@ -1,6 +1,4 @@
-interface StatusBadgeProps {
-  label: string;
-}
+import type { StatusBadgeProps } from "./types/primitives.types";
 
 export function StatusBadge({ label }: StatusBadgeProps) {
   return (

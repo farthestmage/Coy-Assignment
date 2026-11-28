@@ -1,7 +1,7 @@
 "use client";
 
 import { useHealth } from "@frontend/hooks/useHealth";
-import { StatusBadge } from "@frontend/components/ui/StatusBadge";
+import { StatusBadge } from "@frontend/components/ui/primitives/StatusBadge";
 
 export default function HealthView() {
   const { health, error, loading } = useHealth();

@@ -1,26 +1,79 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ── Design System Tokens ─────────────────────────────────────────────── */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Colors */
+  --color-bg: #fff;
+  --color-soft: #f6f4fa;
+  --color-line: #ece9f2;
+  --color-text: #15121d;
+  --color-muted: #6d6979;
+  --color-pink: #ff3d81;
+  --color-pink-strong: #d81e63;
+  --color-pink-soft: #ffe4ef;
+  --color-yellow: #ffe45c;
+  --color-lilac: #e7e0ff;
+  --color-mint: #cbf4e0;
+  --color-sky: #d7ecff;
+  --color-peach: #ffe1cf;
+  --color-whatsapp: #25d366;
+  --color-ok: #0e8f48;
+  --color-danger: #d92d3a;
+  --color-muted-on-dark: #b9b4c6;
+
+  /* Shadows */
+  --shadow-pop: 3px 3px 0 var(--color-text);
+
+  /* Radius */
+  --radius-app: 20px;
+  --radius-pill: 14px;
+  --radius-full: 999px;
+
+  /* Type scale */
+  --text-step--1: 0.875rem;
+  --text-step-0: 1rem;
+  --text-step-1: 1.1875rem;
+  --text-step-2: 1.5rem;
+  --text-step-3: 2rem;
+  --text-step-4: 2.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── Force Light Mode ─────────────────────────────────────────────────── */
+
+:root {
+  color-scheme: light;
+}
+
+/* ── Global Resets ────────────────────────────────────────────────────── */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-step-0);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+
+/* ── Link defaults ────────────────────────────────────────────────────── */
+@layer base {
+a {
+  color: var(--color-pink-strong);
+  text-underline-offset: 3px;
+}
+}
+
+/* ── Utility: border-edge ─────────────────────────────────────────────── */
+
+.border-edge {
+  border: 2px solid var(--color-text);
 }

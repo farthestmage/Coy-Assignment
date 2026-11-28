@@ -1,0 +1,191 @@
+# This is the txt file for basic css configs to implement 
+
+# We will have a parent header 
+# A fixed bottom bar Fixed Bottom Navigation – Emphasizes that it stays fixed while scrolling.
+
+:root {
+    --bg: #fff;
+    --soft: #f6f4fa;
+    --line: #ece9f2;
+    --text: #15121d;
+    --muted: #6d6979;
+    --pink: #ff3d81;
+    --pink-strong: #d81e63;
+    --pink-soft: #ffe4ef;
+    --yellow: #ffe45c;
+    --lilac: #e7e0ff;
+    --mint: #cbf4e0;
+    --sky: #d7ecff;
+    --peach: #ffe1cf;
+    --whatsapp: #25d366;
+    --ok: #0e8f48;
+    --danger: #d92d3a;
+    --edge: 2px solid var(--text);
+    --pop: 3px 3px 0 var(--text);
+    --radius: 20px;
+    --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --step--1: .875rem;
+    --step-0: 1rem;
+    --step-1: 1.1875rem;
+    --step-2: 1.5rem;
+    --step-3: 2rem;
+    --step-4: 2.75rem;
+    --muted-on-dark: #b9b4c6
+}
+
+@font-face {
+    font-family: Bricolage Grotesque;
+    font-style: normal;
+    font-display: swap;
+    font-weight: 200 800;
+    font-stretch: 75% 100%;
+    src: url(/fonts/bricolage-grotesque.woff2)format("woff2")
+}
+
+:root {
+    --lightningcss-light: initial;
+    --lightningcss-dark: ;
+    color-scheme: light
+}
+
+* {
+    box-sizing: border-box
+}
+
+html {
+    -webkit-text-size-adjust: 100%
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font: 400 var(--step-0)/1.5 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    margin: 0
+}
+
+# Note this is all picked from a website analyze it 
+<header class="top"><a href="/app" class="wordmark">hello</a></header>
+header classes for help 
+a {
+    color: var(--pink-strong);
+    text-underline-offset: 3px
+}
+.top {
+    justify-content: space-between;
+    align-items: center;
+    min-height: 64px;
+    padding: 16px 0 8px;
+    display: flex
+}
+
+.wordmark {
+    font: 800 1.75rem/1 var(--sans);
+    letter-spacing: -.04em;
+    color: var(--text);
+    align-items: baseline;
+    gap: 2px;
+    text-decoration: none;
+    display: inline-flex
+}
+
+.wordmark:after {
+    content: "";
+    background: var(--pink);
+    border-radius: 50%;
+    width: .32em;
+    height: .32em
+}
+
+.top-link {
+    color: var(--text);
+    padding: 10px 4px;
+    font-weight: 600;
+    text-decoration: none
+}
+
+
+# tab 
+<nav class="tabbar" aria-label="Main"><div class="tabbar-in"><a href="/app" class="tab on" aria-current="page"><span class="tab-ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"></path><path d="M5.5 9.5v10h13v-10"></path></svg></span>Home</a><a href="/chats" class="tab"><span class="tab-ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8 8 0 0 1-11.6 7.2L3.5 20l1.4-4.6A8 8 0 1 1 20.5 11.5z"></path></svg></span>Chats</a><a href="/settings" class="tab"><span class="tab-ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg></span>Profile</a></div></nav>
+.sheet:has(.tabbar) {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom))
+}
+
+body:has(.tabbar) #toast {
+    bottom: calc(92px + env(safe-area-inset-bottom))
+}
+
+.tabbar {
+    z-index: 20;
+    background: var(--bg);
+    border-top: var(--edge);
+    padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0
+}
+
+.tabbar-in {
+    gap: 2px;
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex
+}
+
+.tab {
+    min-width: 0;
+    color: var(--muted);
+    font: 700 .75rem/1.1 var(--sans);
+    border-radius: 14px;
+    flex-direction: column;
+    flex: 1;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 2px 2px;
+    text-decoration: none;
+    display: flex
+}
+
+.tab-ic {
+    border: 2px solid #0000;
+    border-radius: 999px;
+    place-items: center;
+    width: 56px;
+    height: 34px;
+    transition: background-color .15s;
+    display: grid;
+    position: relative
+}
+
+.tab:hover .tab-ic {
+    background: var(--soft)
+}
+
+.tab.on {
+    color: var(--text)
+}
+
+.tab.on .tab-ic {
+    background: var(--pink);
+    border-color: var(--text);
+    box-shadow: 2px 2px 0 var(--text)
+}
+
+.tab-badge {
+    background: var(--pink-soft);
+    border: 1.5px solid var(--text);
+    min-width: 20px;
+    height: 20px;
+    color: var(--text);
+    font: 800 .6875rem/17px var(--sans);
+    text-align: center;
+    border-radius: 999px;
+    padding: 0 5px;
+    position: absolute;
+    top: -7px;
+    right: 0
+}
+
+.tab.on .tab-badge {
+    background: var(--bg)

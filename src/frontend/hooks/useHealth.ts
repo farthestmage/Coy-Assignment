@@ -1,14 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { HealthStatus } from "@shared/types";
 import { fetchHealth } from "@frontend/services/health.service";
-
-interface UseHealthResult {
-  health: HealthStatus | null;
-  error: string | null;
-  loading: boolean;
-}
+import type { HealthStatus } from "@shared/types";
+import type { UseHealthResult } from "./types/useHealth.types";
 
 export function useHealth(): UseHealthResult {
   const [health, setHealth] = useState<HealthStatus | null>(null);
