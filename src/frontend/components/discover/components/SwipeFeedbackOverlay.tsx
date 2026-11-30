@@ -33,8 +33,9 @@ const REDUCED_OPTIONS: KeyframeAnimationOptions = {
 };
 
 /**
- * Centered, non-blocking overlay that pops a heart (right swipe) or X (left swipe)
- * in and out right after a card swipe completes.
+ * Centered, non-blocking overlay that pops a heart + "Like" (right swipe),
+ * X + "Nope" (left swipe), or "It's a match!" (mutual right swipe) right after
+ * a card swipe completes.
  */
 export function SwipeFeedbackOverlay({
   feedback,
@@ -73,15 +74,29 @@ export function SwipeFeedbackOverlay({
         key={feedback.id}
         ref={badgeRef}
         style={{ opacity: 0 }}
-        className="flex items-center justify-center"
+        className="flex items-center justify-center px-6"
       >
-        {feedback.direction === "right" ? (
-          <HeartIcon
-            gradient
-            className="h-28 w-28 drop-shadow-[0_8px_20px_rgba(0,0,0,0.35)]"
-          />
+        {feedback.direction === "right" && feedback.isMatch ? (
+          <span className="bg-gradient-to-b from-white via-white to-white/70 bg-clip-text text-center text-step-3 font-extrabold tracking-tight text-transparent drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)]">
+            It&apos;s a match!
+          </span>
+        ) : feedback.direction === "right" ? (
+          <div className="flex flex-col items-center gap-1.5">
+            <HeartIcon
+              gradient
+              className="h-28 w-28 drop-shadow-[0_8px_20px_rgba(0,0,0,0.35)]"
+            />
+            <span className="text-step-2 font-extrabold tracking-wide text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)]">
+              Like
+            </span>
+          </div>
         ) : (
-          <XIcon className="h-28 w-28 text-white drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)]" />
+          <div className="flex flex-col items-center gap-1.5">
+            <XIcon className="h-28 w-28 text-white drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)]" />
+            <span className="text-step-2 font-extrabold tracking-wide text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)]">
+              Nope
+            </span>
+          </div>
         )}
       </div>
     </div>

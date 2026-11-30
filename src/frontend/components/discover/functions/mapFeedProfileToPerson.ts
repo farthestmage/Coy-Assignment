@@ -1,5 +1,6 @@
 import type { FeedProfile } from "@shared/api";
 import type { Person } from "@shared/types";
+import { getProfilePhotoUrl } from "@frontend/functions/profilePhoto";
 
 function formatDistanceLabel(distanceKm: number): string {
   if (distanceKm < 1) return "Less than 1 km away";
@@ -13,7 +14,7 @@ export function mapFeedProfileToPerson(profile: FeedProfile): Person {
     name: profile.name,
     age: profile.age,
     college: profile.college,
-    photo: `https://picsum.photos/seed/coy-${profile.id}/400/530`,
+    photo: getProfilePhotoUrl(profile.id),
     city: profile.city?.trim() || formatDistanceLabel(profile.distanceKm),
     bio: "",
     interests: profile.interests,

@@ -21,10 +21,8 @@ export default function DiscoverView({ userId }: DiscoverViewProps) {
     hasMore,
     error,
     swipeError,
-    currentMatch,
     loadMore,
     recordSwipe,
-    dismissMatch,
     dismissSwipeError,
     retry,
   } = useDiscover({ userId });
@@ -63,15 +61,29 @@ export default function DiscoverView({ userId }: DiscoverViewProps) {
   }, []);
 
   const handleDismiss = useCallback(
-    (direction: SwipeDirection) => {
+    async (direction: SwipeDirection) => {
       if (!currentPersonId || swipedRef.current.has(currentPersonId)) return;
       swipedRef.current.add(currentPersonId);
-
-      feedbackIdRef.current += 1;
-      setFeedback({ id: feedbackIdRef.current, direction });
       setIndex((i) => i + 1);
 
-      void recordSwipe(currentPersonId, direction);
+      if (direction === "left") {
+        feedbackIdRef.current += 1;
+        setFeedback({
+          id: feedbackIdRef.current,
+          direction: "left",
+          isMatch: false,
+        });
+        void recordSwipe(currentPersonId, "left");
+        return;
+      }
+
+      const { matched } = await recordSwipe(currentPersonId, "right");
+      feedbackIdRef.current += 1;
+      setFeedback({
+        id: feedbackIdRef.current,
+        direction: "right",
+        isMatch: matched,
+      });
     },
     [currentPersonId, recordSwipe]
   );
@@ -99,25 +111,6 @@ export default function DiscoverView({ userId }: DiscoverViewProps) {
 
   return (
     <>
-      {currentMatch && (
-        <div
-          role="status"
-          className="mb-3 flex items-center justify-between gap-3 rounded-[var(--radius-pill)] border-edge bg-pink-soft px-4 py-2.5 shadow-pop"
-        >
-          <p className="text-step--1 font-semibold text-pink-strong">
-            It&apos;s a match with {currentMatch.user.name}!
-          </p>
-          <button
-            type="button"
-            onClick={dismissMatch}
-            aria-label="Dismiss match notification"
-            className="text-step--1 font-bold text-pink-strong hover:underline"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-
       {swipeError && (
         <div
           role="alert"

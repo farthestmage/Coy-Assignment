@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "setup": "bash scripts/setup.sh",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:seed:reset": "tsx scripts/seed.ts --reset",
+    "db:create-user": "tsx scripts/create-user.ts",
+    "test:smoke": "bash scripts/api-smoke.sh"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

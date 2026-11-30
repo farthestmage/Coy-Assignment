@@ -28,11 +28,10 @@ export function DiscoverIcon() {
   );
 }
 
-export function ProfileIcon() {
+export function MatchesIcon() {
   return (
     <svg {...iconProps}>
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
+      <path d="M12 20.25s-7.25-4.35-7.25-10.25a4.25 4.25 0 0 1 7.25-3 4.25 4.25 0 0 1 7.25 3c0 5.9-7.25 10.25-7.25 10.25z" />
     </svg>
   );
 }

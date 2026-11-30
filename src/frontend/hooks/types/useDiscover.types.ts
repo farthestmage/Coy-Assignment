@@ -1,4 +1,3 @@
-import type { SwipeResponse } from "@shared/api";
 import type { Person } from "@shared/types";
 import type { SwipeDirection } from "./useSwipe.types";
 
@@ -13,10 +12,11 @@ export interface UseDiscoverResult {
   hasMore: boolean;
   error: string | null;
   swipeError: string | null;
-  currentMatch: SwipeResponse["match"];
   loadMore: () => Promise<void>;
-  recordSwipe: (personId: string, direction: SwipeDirection) => Promise<void>;
-  dismissMatch: () => void;
+  recordSwipe: (
+    personId: string,
+    direction: SwipeDirection
+  ) => Promise<{ matched: boolean }>;
   dismissSwipeError: () => void;
   retry: () => void;
 }

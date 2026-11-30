@@ -8,7 +8,7 @@ function parsePositiveInt(value: string | undefined): number | null {
 
 /**
  * Resolves the active userId from a raw query-param value, falling back to
- * NEXT_PUBLIC_DEFAULT_USER_ID or 1.
+ * NEXT_PUBLIC_DEFAULT_USER_ID or 2.
  */
 export function resolveUserId(raw?: string | string[]): number {
   const candidate = Array.isArray(raw) ? raw[0] : raw;
@@ -16,5 +16,5 @@ export function resolveUserId(raw?: string | string[]): number {
   if (fromQuery !== null) return fromQuery;
 
   const fromEnv = parsePositiveInt(process.env.NEXT_PUBLIC_DEFAULT_USER_ID);
-  return fromEnv ?? 2;
+  return fromEnv ?? 3;
 }

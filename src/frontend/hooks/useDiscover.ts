@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FEED_DEFAULT_LIMIT } from "@shared/api";
-import type { SwipeResponse } from "@shared/api";
 import type { Person } from "@shared/types";
 import { ApiClientError } from "@frontend/services/httpClient";
 import { fetchFeed, submitSwipe } from "@frontend/services/discover.service";
@@ -53,9 +52,6 @@ export function useDiscover({
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [swipeError, setSwipeError] = useState<string | null>(null);
-  const [matchQueue, setMatchQueue] = useState<
-    NonNullable<SwipeResponse["match"]>[]
-  >([]);
   const [retryToken, setRetryToken] = useState(0);
 
   const nextCursorRef = useRef<string | null>(null);
@@ -138,54 +134,49 @@ export function useDiscover({
   }, [userId]);
 
   const recordSwipe = useCallback(
-    async (personId: string, direction: SwipeDirection) => {
+    async (
+      personId: string,
+      direction: SwipeDirection
+    ): Promise<{ matched: boolean }> => {
       const targetId = Number(personId);
       const action = swipeDirectionToAction(direction);
       const send = () =>
         submitSwipe({ userId, targetId, action }, { keepalive: true });
 
-      const enqueueIfMatched = (res: SwipeResponse) => {
-        if (res.matched && res.match) {
-          setMatchQueue((prev) => [...prev, res.match!]);
-        }
-      };
-
       try {
         const res = await send();
-        enqueueIfMatched(res);
+        return { matched: res.matched };
       } catch (err) {
-        if (isIgnoredSwipeError(err)) return;
+        if (isIgnoredSwipeError(err)) return { matched: false };
 
         if (isRetryableSwipeError(err)) {
-          await new Promise((resolve) =>
-            setTimeout(resolve, SWIPE_RETRY_DELAY_MS)
-          );
-          try {
-            const retryRes = await send();
-            enqueueIfMatched(retryRes);
-            return;
-          } catch (retryErr) {
-            if (isIgnoredSwipeError(retryErr)) return;
-            setSwipeError(
-              retryErr instanceof Error
-                ? retryErr.message
-                : "Failed to save swipe"
+          // Retry in the background so swipe feedback never stalls on transient errors.
+          void (async () => {
+            await new Promise((resolve) =>
+              setTimeout(resolve, SWIPE_RETRY_DELAY_MS)
             );
-            return;
-          }
+            try {
+              await send();
+            } catch (retryErr) {
+              if (isIgnoredSwipeError(retryErr)) return;
+              setSwipeError(
+                retryErr instanceof Error
+                  ? retryErr.message
+                  : "Failed to save swipe"
+              );
+            }
+          })();
+          return { matched: false };
         }
 
         setSwipeError(
           err instanceof Error ? err.message : "Failed to save swipe"
         );
+        return { matched: false };
       }
     },
     [userId]
   );
-
-  const dismissMatch = useCallback(() => {
-    setMatchQueue((prev) => prev.slice(1));
-  }, []);
 
   const dismissSwipeError = useCallback(() => {
     setSwipeError(null);
@@ -206,10 +197,8 @@ export function useDiscover({
     hasMore,
     error,
     swipeError,
-    currentMatch: matchQueue[0] ?? null,
     loadMore,
     recordSwipe,
-    dismissMatch,
     dismissSwipeError,
     retry,
   };

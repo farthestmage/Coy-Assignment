@@ -62,6 +62,7 @@ export interface LiquidGlassFilterProps {
 export interface SwipeFeedback {
   id: number;
   direction: SwipeDirection;
+  isMatch?: boolean;
 }
 
 export interface SwipeFeedbackOverlayProps {

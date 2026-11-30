@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import DiscoverView from "@frontend/components/discover/DiscoverView";
 import { PersonCardSkeleton } from "@frontend/components/discover/components/PersonCardSkeleton";
-import { resolveUserId } from "@frontend/components/discover/functions/resolveUserId";
+import { resolveUserId } from "@frontend/functions/resolveUserId";
 
 async function DiscoverEntry({
   searchParams,

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { HomeIcon, DiscoverIcon, ProfileIcon } from "../icons/TabIcons";
+import { HomeIcon, DiscoverIcon, MatchesIcon } from "../icons/TabIcons";
 import { TabItem } from "./components/TabItem";
 import { isTabActive } from "./functions/isTabActive";
 import type { TabConfig } from "./types/tab.types";
@@ -9,7 +9,7 @@ import type { TabConfig } from "./types/tab.types";
 const tabs: TabConfig[] = [
   { href: "/", label: "Home", icon: <HomeIcon /> },
   { href: "/discover", label: "Discover", icon: <DiscoverIcon /> },
-  { href: "/profile", label: "Profile", icon: <ProfileIcon /> },
+  { href: "/matches", label: "Matches", icon: <MatchesIcon /> },
 ];
 
 export function TabBar() {
