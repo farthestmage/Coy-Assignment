@@ -24,13 +24,13 @@ export function useLiquidGlassController() {
    * - `p = 0` → hidden (`opacity: 0`), max liquid-glass blur & refraction
    * - `p = 1` → fully visible (`opacity: 1`), crystal clear (`filter: none`)
    *
-   * Blur/distortion uses a quadratic retention curve (`frost = 1 - p * p`)
-   * so liquid-glass blur remains visibly present through most of the swipe.
+   * Blur/distortion uses a cubic retention curve (`frost = 1 - p * p * p`)
+   * so liquid-glass blur remains visibly present longer through the swipe.
    */
   const applyGlass = useCallback(
     (progress: number, wrapperEl: HTMLElement | null) => {
       const p = Math.max(0, Math.min(1, progress));
-      const frost = 1 - p * p;
+      const frost = 1 - p * p * p;
 
       if (wrapperEl) {
         wrapperEl.style.opacity = String(p);

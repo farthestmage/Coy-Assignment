@@ -1,71 +1,216 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FEED_DEFAULT_LIMIT } from "@shared/api";
+import type { SwipeResponse } from "@shared/api";
 import type { Person } from "@shared/types";
-import type { UseDiscoverResult } from "./types/useDiscover.types";
+import { ApiClientError } from "@frontend/services/httpClient";
+import { fetchFeed, submitSwipe } from "@frontend/services/discover.service";
+import { mapFeedProfileToPerson } from "@frontend/components/discover/functions/mapFeedProfileToPerson";
+import { swipeDirectionToAction } from "@frontend/components/discover/functions/swipeDirection";
+import type { SwipeDirection } from "./types/useSwipe.types";
+import type {
+  UseDiscoverOptions,
+  UseDiscoverResult,
+} from "./types/useDiscover.types";
 
-const STATIC_PERSONS: Person[] = [
-  {
-    id: "1",
-    name: "Aanya Sharma",
-    age: 21,
-    photo: "https://picsum.photos/seed/aanya/400/530",
-    bio: "Coffee addict, late-night coder, and amateur stargazer.",
-    city: "Bengaluru",
-    college: "IIT Bangalore",
-    interests: ["Astronomy", "React", "Coffee"],
-  },
-  {
-    id: "2",
-    name: "Rayan Mehta",
-    age: 23,
-    photo: "https://picsum.photos/seed/rayan/400/530",
-    bio: "Design nerd who believes good UI is invisible.",
-    city: "Mumbai",
-    college: "NID Ahmedabad",
-    interests: ["Typography", "Figma", "Street Photography"],
-  },
-  {
-    id: "3",
-    name: "Priya Nair",
-    age: 20,
-    photo: "https://picsum.photos/seed/priya/400/530",
-    bio: "Bookworm, chai enthusiast, part-time trail runner.",
-    city: "Kochi",
-    college: "NITC",
-    interests: ["Running", "Books", "Chai"],
-  },
-];
+const SWIPE_RETRY_DELAY_MS = 1000;
 
-export function useDiscover(): UseDiscoverResult {
+function isAbortError(err: unknown): boolean {
+  return err instanceof Error && err.name === "AbortError";
+}
+
+function dedupePersons(existing: Person[], incoming: Person[]): Person[] {
+  const seen = new Set(existing.map((p) => p.id));
+  const uniqueIncoming: Person[] = [];
+  for (const person of incoming) {
+    if (!seen.has(person.id)) {
+      seen.add(person.id);
+      uniqueIncoming.push(person);
+    }
+  }
+  return [...existing, ...uniqueIncoming];
+}
+
+function isRetryableSwipeError(err: unknown): boolean {
+  return (
+    err instanceof ApiClientError && (err.status === 0 || err.status >= 500)
+  );
+}
+
+function isIgnoredSwipeError(err: unknown): boolean {
+  return (
+    err instanceof ApiClientError && (err.status === 404 || err.status === 409)
+  );
+}
+
+export function useDiscover({
+  userId,
+}: UseDiscoverOptions): UseDiscoverResult {
   const [persons, setPersons] = useState<Person[]>([]);
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [swipeError, setSwipeError] = useState<string | null>(null);
+  const [matchQueue, setMatchQueue] = useState<
+    NonNullable<SwipeResponse["match"]>[]
+  >([]);
+  const [retryToken, setRetryToken] = useState(0);
+
+  const nextCursorRef = useRef<string | null>(null);
+  const loadingMoreRef = useRef(false);
+  const loadMoreAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
+    loadMoreAbortRef.current?.abort();
+    loadingMoreRef.current = false;
+    nextCursorRef.current = null;
 
-    async function loadPersons() {
+    async function loadInitial() {
       try {
-        // Simulate network delay — swap for fetchDiscover() later
-        await new Promise((resolve) => setTimeout(resolve, 600));
-        if (!active) return;
-        setPersons(STATIC_PERSONS);
+        const res = await fetchFeed({
+          userId,
+          limit: FEED_DEFAULT_LIMIT,
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+
+        const mapped = res.profiles.map(mapFeedProfileToPerson);
+        setPersons(dedupePersons([], mapped));
+        nextCursorRef.current = res.nextCursor;
+        setHasMore(res.nextCursor !== null);
+        setError(null);
       } catch (err) {
-        if (!active) return;
+        if (controller.signal.aborted || isAbortError(err)) return;
         setError(
           err instanceof Error ? err.message : "Failed to load profiles"
         );
       } finally {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
-    loadPersons();
+    void loadInitial();
+
     return () => {
-      active = false;
+      controller.abort();
+      loadMoreAbortRef.current?.abort();
     };
+  }, [userId, retryToken]);
+
+  const loadMore = useCallback(async () => {
+    const cursor = nextCursorRef.current;
+    if (loadingMoreRef.current || cursor === null) return;
+
+    const controller = new AbortController();
+    loadMoreAbortRef.current = controller;
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+
+    try {
+      const res = await fetchFeed({
+        userId,
+        limit: FEED_DEFAULT_LIMIT,
+        cursor,
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+
+      const mapped = res.profiles.map(mapFeedProfileToPerson);
+      setPersons((prev) => dedupePersons(prev, mapped));
+      nextCursorRef.current = res.nextCursor;
+      setHasMore(res.nextCursor !== null);
+    } catch (err) {
+      if (controller.signal.aborted || isAbortError(err)) return;
+      setSwipeError(
+        err instanceof Error ? err.message : "Failed to load more profiles"
+      );
+    } finally {
+      if (!controller.signal.aborted) {
+        loadingMoreRef.current = false;
+        setLoadingMore(false);
+      }
+    }
+  }, [userId]);
+
+  const recordSwipe = useCallback(
+    async (personId: string, direction: SwipeDirection) => {
+      const targetId = Number(personId);
+      const action = swipeDirectionToAction(direction);
+      const send = () =>
+        submitSwipe({ userId, targetId, action }, { keepalive: true });
+
+      const enqueueIfMatched = (res: SwipeResponse) => {
+        if (res.matched && res.match) {
+          setMatchQueue((prev) => [...prev, res.match!]);
+        }
+      };
+
+      try {
+        const res = await send();
+        enqueueIfMatched(res);
+      } catch (err) {
+        if (isIgnoredSwipeError(err)) return;
+
+        if (isRetryableSwipeError(err)) {
+          await new Promise((resolve) =>
+            setTimeout(resolve, SWIPE_RETRY_DELAY_MS)
+          );
+          try {
+            const retryRes = await send();
+            enqueueIfMatched(retryRes);
+            return;
+          } catch (retryErr) {
+            if (isIgnoredSwipeError(retryErr)) return;
+            setSwipeError(
+              retryErr instanceof Error
+                ? retryErr.message
+                : "Failed to save swipe"
+            );
+            return;
+          }
+        }
+
+        setSwipeError(
+          err instanceof Error ? err.message : "Failed to save swipe"
+        );
+      }
+    },
+    [userId]
+  );
+
+  const dismissMatch = useCallback(() => {
+    setMatchQueue((prev) => prev.slice(1));
   }, []);
 
-  return { persons, loading, error };
+  const dismissSwipeError = useCallback(() => {
+    setSwipeError(null);
+  }, []);
+
+  const retry = useCallback(() => {
+    setLoading(true);
+    setLoadingMore(false);
+    setHasMore(false);
+    setError(null);
+    setRetryToken((n) => n + 1);
+  }, []);
+
+  return {
+    persons,
+    loading,
+    loadingMore,
+    hasMore,
+    error,
+    swipeError,
+    currentMatch: matchQueue[0] ?? null,
+    loadMore,
+    recordSwipe,
+    dismissMatch,
+    dismissSwipeError,
+    retry,
+  };
 }

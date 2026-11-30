@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SwipeAction {
+  LIKE
+  PASS
+}
+
+model User {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(100)
+  city        String?  @db.VarChar(120)
+  latitude    Float
+  longitude   Float
+  dateOfBirth DateTime @map("date_of_birth") @db.Date
+  college     String   @db.VarChar(200)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  interests           UserInterest[]
+  swipesGiven         Swipe[]      @relation("SwipeSwiper")
+  swipesReceived      Swipe[]      @relation("SwipeTarget")
+  impressionsViewed   Impression[] @relation("ImpressionViewer")
+  impressionsReceived Impression[] @relation("ImpressionProfile")
+  matchesAsA          Match[]      @relation("MatchUserA")
+  matchesAsB          Match[]      @relation("MatchUserB")
+
+  @@map("users")
+}
+
+model Interest {
+  id    Int            @id @default(autoincrement())
+  name  String         @unique @db.VarChar(100)
+  users UserInterest[]
+
+  @@map("interests")
+}
+
+model UserInterest {
+  userId     Int      @map("user_id")
+  interestId Int      @map("interest_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interest   Interest @relation(fields: [interestId], references: [id], onDelete: Cascade)
+
+  @@id([userId, interestId])
+  @@index([interestId, userId], map: "user_interests_interest_user_idx")
+  @@map("user_interests")
+}
+
+model Swipe {
+  id        Int         @id @default(autoincrement())
+  swiperId  Int         @map("swiper_id")
+  targetId  Int         @map("target_id")
+  action    SwipeAction
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  swiper    User        @relation("SwipeSwiper", fields: [swiperId], references: [id], onDelete: Cascade)
+  target    User        @relation("SwipeTarget", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@unique([swiperId, targetId], map: "swipes_swiper_target_key")
+  @@map("swipes")
+}
+
+model Impression {
+  id        Int      @id @default(autoincrement())
+  viewerId  Int      @map("viewer_id")
+  profileId Int      @map("profile_id")
+  viewedAt  DateTime @default(now()) @map("viewed_at") @db.Timestamptz(6)
+  viewer    User     @relation("ImpressionViewer", fields: [viewerId], references: [id], onDelete: Cascade)
+  profile   User     @relation("ImpressionProfile", fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([viewerId, profileId], map: "impressions_viewer_profile_key")
+  @@map("profile_impressions")
+}
+
+model Match {
+  id          Int       @id @default(autoincrement())
+  userAId     Int       @map("user_a_id")
+  userBId     Int       @map("user_b_id")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  unmatchedAt DateTime? @map("unmatched_at") @db.Timestamptz(6)
+  userA       User      @relation("MatchUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB       User      @relation("MatchUserB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  @@unique([userAId, userBId], map: "matches_pair_key")
+  @@index([userBId], map: "matches_user_b_idx")
+  @@map("matches")
+}

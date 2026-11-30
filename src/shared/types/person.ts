@@ -7,4 +7,6 @@ export interface Person {
   city: string;
   college: string;
   interests: string[];
+  distanceKm?: number;
+  sharedInterests?: number;
 }

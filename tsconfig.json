@@ -20,6 +20,8 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
+      "@/backend/*": ["./src/backend/*"],
+      "@/shared/*": ["./src/shared/*"],
       "@shared/*": ["./src/shared/*"],
       "@frontend/*": ["./src/frontend/*"],
       "@backend/*": ["./src/backend/*"]

@@ -27,16 +27,6 @@ const MOUNT_IN_OPTIONS: KeyframeAnimationOptions = {
   fill: "backwards",
 };
 
-// Post-swipe promotion pop when the back photo card becomes active
-const PROMOTE_POP_KEYFRAMES: Keyframe[] = [
-  { transform: "scale(0.95)" },
-  { transform: "scale(1)" },
-];
-const PROMOTE_POP_OPTIONS: KeyframeAnimationOptions = {
-  duration: 220,
-  easing: CLEAN_POP_EASING,
-};
-
 // Liquid glass bevel inset shadows adapted from 2026-07-23-liquid-glass-distortion-card-in-css-and-svg
 const LIQUID_GLASS_SHADOW =
   "inset 0 0 2px 1px rgb(255 255 255 / 0.35), inset 0 0 10px 4px rgb(255 255 255 / 0.15), inset 0 4px 16px rgb(17 17 26 / 0.05), inset 0 8px 24px rgb(17 17 26 / 0.05), inset 0 6px 56px rgb(17 17 26 / 0.05)";
@@ -61,6 +51,7 @@ export function SwipeableCard({
 
   const { cardRef, pointerHandlers } = useSwipe({
     enabled: isFront,
+    revealDistance: 340,
     onProgress,
     onSwipingChange: handleSwipingChange,
     onDismiss,
@@ -100,7 +91,7 @@ export function SwipeableCard({
   );
 
   // Initialize hidden frosted state before first paint when mounted as back card,
-  // and handle both initial front-card entry and back -> front promotion pop.
+  // and handle initial front-card entry.
   useLayoutEffect(() => {
     const outer = outerRef.current;
     const photo = cardRef.current;
@@ -137,9 +128,6 @@ export function SwipeableCard({
     if (wasFront === null) {
       // Initial mount as front card (first card on page load)
       photo.animate(MOUNT_IN_KEYFRAMES, MOUNT_IN_OPTIONS);
-    } else if (wasFront === false) {
-      // Promoted from preloaded back card right after previous swipe finished
-      photo.animate(PROMOTE_POP_KEYFRAMES, PROMOTE_POP_OPTIONS);
     }
   }, [isFront, applyGlass, cardRef]);
 

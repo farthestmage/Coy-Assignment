@@ -87,7 +87,9 @@ export function PersonCard({
 
           {/* Bottom overlay — bio + city */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent px-4 pb-5 pt-16">
-            <p className="text-step-0 leading-snug text-white">{person.bio}</p>
+            {person.bio && (
+              <p className="text-step-0 leading-snug text-white">{person.bio}</p>
+            )}
             <p className="mt-1 flex items-center gap-1 text-step--1 text-white/80">
               <LocationIcon />
               {person.city}
@@ -117,16 +119,18 @@ export function PersonCard({
         </div>
 
         {/* Interests */}
-        <div>
-          <p className="mb-2 text-step--1 font-semibold uppercase tracking-wide text-muted">
-            Interests
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {person.interests.map((interest) => (
-              <InterestPill key={interest} label={interest} />
-            ))}
+        {person.interests.length > 0 && (
+          <div>
+            <p className="mb-2 text-step--1 font-semibold uppercase tracking-wide text-muted">
+              Interests
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {person.interests.map((interest) => (
+                <InterestPill key={interest} label={interest} />
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </article>
   );

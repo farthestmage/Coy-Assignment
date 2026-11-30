@@ -15,7 +15,7 @@ const EASE_OUT = "cubic-bezier(0.25, 0.46, 0.45, 0.94)"; // fly-off
 
 const FLY_X = 680;         // px off-screen
 const FLY_Y = -60;         // slight upward drift
-const FLY_DURATION = 420;  // ms — gives blur-to-clear transition room to breathe
+const FLY_DURATION = 500;  // ms — gives blur-to-clear transition room to breathe
 const SNAP_DURATION = 400; // ms
 const DRAG_DEADZONE = 4;   // px before pointer movement counts as a swipe
 

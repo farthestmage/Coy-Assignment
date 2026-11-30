@@ -2,6 +2,10 @@ import type { PointerEventHandler, ReactNode, Ref } from "react";
 import type { Person } from "@shared/types";
 import type { SwipeDirection } from "@frontend/hooks/types/useSwipe.types";
 
+export interface DiscoverViewProps {
+  userId: number;
+}
+
 export interface PersonCardProps {
   person: Person;
   /** Called when the X button is tapped — optional so card renders fine standalone */
@@ -53,4 +57,14 @@ export interface LiquidGlassFilterProps {
   greenRef: Ref<SVGFEDisplacementMapElement>;
   blueRef: Ref<SVGFEDisplacementMapElement>;
   blurRef: Ref<SVGFEGaussianBlurElement>;
+}
+
+export interface SwipeFeedback {
+  id: number;
+  direction: SwipeDirection;
+}
+
+export interface SwipeFeedbackOverlayProps {
+  feedback: SwipeFeedback | null;
+  onComplete: (id: number) => void;
 }
