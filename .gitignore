@@ -40,8 +40,4 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# docs
-ARCHITECTURE.md
-
-
 /src/generated/prisma
