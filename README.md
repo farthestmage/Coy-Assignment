@@ -1,4 +1,4 @@
-# COY — Campus Discovery & Matching App
+# COY — ASSIGNMENT
 
 A mobile-first discovery, swiping, and mutual-matching web application built with **Next.js 16 (App Router)**, **TypeScript**, **PostgreSQL 16**, and **Prisma**.
 
